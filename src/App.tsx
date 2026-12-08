@@ -11,9 +11,9 @@ import {
   formatFileSize,
   validateFileSize,
 } from "@/utils/file-chunker";
-import DropzoneCard from "./custom-components/DropzoneCard";
 import UploadQueue from "./custom-components/UploadQueue";
 import UploadHeader from "./custom-components/UploadHeader";
+import StatusSummaryGrid from "./custom-components/StatusSummaryGrid";
 import { batchNotifier } from "./utils/upload-notifier";
 import { Toaster } from "./components/ui/toast";
 
@@ -87,6 +87,7 @@ function App() {
   );
   const runtimeMapRef = useRef(new Map<string, UploadRuntimeEntry>());
   const nextRunIdRef = useRef<number>(1);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const counts = useMemo<UploadSummaryCounts>(() => {
     return items.reduce<UploadSummaryCounts>(
@@ -392,28 +393,53 @@ function App() {
   return (
     <>
       <Toaster />
-      <main className="min-h-screen bg-background text-foreground font-sans">
-        <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-8 sm:px-6">
+      <main className="flex h-dvh flex-col overflow-hidden bg-background font-sans text-foreground">
+        <input
+          ref={fileInputRef}
+          type="file"
+          multiple
+          className="hidden"
+          onChange={(e) => {
+            handleFileSelected(e.target.files);
+            e.target.value = "";
+          }}
+        />
+        <div className="mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col gap-3 px-4 py-3 sm:px-6">
           <UploadHeader
-            counts={counts}
             chunkSizeMb={DEFAULT_CHUNK_SIZE_MB}
             maxFileSizeMb={DEFAULT_MAX_FILE_SIZE_MB}
-            activeFilter={activeFilter}
-            onSelectStatus={setActiveFilter}
           />
-          <DropzoneCard
-            maxFileSizeMb={DEFAULT_MAX_FILE_SIZE_MB}
-            onFilesSelected={handleFileSelected}
-          />
-          <UploadQueue
-            items={visibleItems}
-            onCancel={handleCancel}
-            onRetry={handleRetry}
-            onRemove={handleRemove}
-            onClearFilter={
-              activeFilter !== "all" ? () => setActiveFilter("all") : undefined
-            }
-          />
+          <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)_auto] gap-3 md:grid-cols-[minmax(0,1fr)_210px] md:grid-rows-1 md:gap-4">
+            <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+              <UploadQueue
+                items={visibleItems}
+                maxFileSizeMb={DEFAULT_MAX_FILE_SIZE_MB}
+                onFilesSelected={handleFileSelected}
+                onAddFiles={() => fileInputRef.current?.click()}
+                onCancel={handleCancel}
+                onRetry={handleRetry}
+                onRemove={handleRemove}
+                onClearFilter={
+                  activeFilter !== "all"
+                    ? () => setActiveFilter("all")
+                    : undefined
+                }
+              />
+            </div>
+
+            <aside
+              aria-label="Upload status summary"
+              className="min-w-0 shrink-0"
+            >
+              <StatusSummaryGrid
+                counts={counts}
+                activeFilter={activeFilter}
+                onSelectStatus={setActiveFilter}
+                onAddFiles={() => fileInputRef.current?.click()}
+                variant="rail"
+              />
+            </aside>
+          </div>
         </div>
       </main>
     </>
