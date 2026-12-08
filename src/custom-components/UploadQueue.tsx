@@ -1,3 +1,4 @@
+import { Card } from "@/components/ui/card";
 import type { UploadListItemViewModel } from "@/types/upload-ui";
 import UploadEmptyState from "./UploadEmptyState";
 import UploadItemCard from "./UploadItemCard";
@@ -18,18 +19,11 @@ export default function UploadQueue({
   onClearFilter,
 }: UploadQueueProps) {
   const fileCountLabel =
-    items.length === 1 ? "1 file" : `${items.length} files`;
+    items.length === 1 ? "1 FILE" : `${items.length} FILES`;
 
-  return (
-    <section aria-label="Uploads queue" className="flex flex-col gap-3">
-      <div className="flex items-center justify-between">
-        <h2 className="text-base font-semibold text-foreground">Uploads</h2>
-        <span className="text-sm text-muted-foreground tabular-nums">
-          {fileCountLabel}
-        </span>
-      </div>
-
-      {items.length === 0 ? (
+  if (items.length === 0) {
+    return (
+      <section aria-label="Uploads queue" className="flex flex-col gap-3">
         <UploadEmptyState
           title={onClearFilter ? "No matching uploads" : "No uploads yet"}
           description={
@@ -40,8 +34,29 @@ export default function UploadQueue({
           actionLabel={onClearFilter ? "Show all files" : undefined}
           onAction={onClearFilter}
         />
-      ) : (
-        <ul className="flex flex-col gap-3" aria-label="Selected files">
+      </section>
+    );
+  }
+
+  return (
+    <section aria-label="Uploads queue" className="flex flex-col gap-2">
+      <Card className="gap-0 overflow-hidden py-0 shadow-xs">
+        <div className="flex items-center justify-between border-b border-border/70 px-4 py-3">
+          <h2 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+            {fileCountLabel}
+          </h2>
+          {onClearFilter && (
+            <button
+              type="button"
+              onClick={onClearFilter}
+              className="text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Show all
+            </button>
+          )}
+        </div>
+
+        <ul className="divide-y divide-border/60" aria-label="Selected files">
           {items.map((item) => (
             <li key={item.id}>
               <UploadItemCard
@@ -53,7 +68,7 @@ export default function UploadQueue({
             </li>
           ))}
         </ul>
-      )}
+      </Card>
     </section>
   );
 }

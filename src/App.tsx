@@ -14,6 +14,8 @@ import {
 import DropzoneCard from "./custom-components/DropzoneCard";
 import UploadQueue from "./custom-components/UploadQueue";
 import UploadHeader from "./custom-components/UploadHeader";
+import { batchNotifier } from "./utils/upload-notifier";
+import { Toaster } from "./components/ui/toast";
 
 interface UploadRuntimeEntry {
   id: string;
@@ -83,8 +85,7 @@ function App() {
   const [activeFilter, setActiveFilter] = useState<UiUploadStatus | "all">(
     "all",
   );
-  const runtimeMap: Map<string, UploadRuntimeEntry> = new Map();
-  const runtimeMapRef = useRef(runtimeMap);
+  const runtimeMapRef = useRef(new Map<string, UploadRuntimeEntry>());
   const nextRunIdRef = useRef<number>(1);
 
   const counts = useMemo<UploadSummaryCounts>(() => {
@@ -130,7 +131,6 @@ function App() {
                 ...item,
                 status: "uploading",
                 progress: 0,
-                chunkSummary: `0 / ${entry.totalChunks} chunks`,
                 message: undefined,
                 canCancel: true,
                 canRetry: false,
@@ -193,7 +193,6 @@ function App() {
                 ? {
                     ...item,
                     status: "failed",
-                    chunkSummary: `${latest.completedChunks} / ${latest.totalChunks} chunks`,
                     message: errorMessage,
                     canCancel: false,
                     canRetry: true,
@@ -202,6 +201,12 @@ function App() {
                 : item,
             ),
           );
+
+          batchNotifier.notify({
+            type: "error",
+            fileName: latest.file.name,
+            errorMessage,
+          });
           return;
         }
 
@@ -223,7 +228,6 @@ function App() {
                   ...item,
                   status: "uploading",
                   progress: nextProgress,
-                  chunkSummary: `${latestAfterChunk.completedChunks} / ${latestAfterChunk.totalChunks} chunks`,
                   canCancel: true,
                   canRetry: false,
                   canRemove: false,
@@ -246,7 +250,6 @@ function App() {
                 ...item,
                 status: "success",
                 progress: 100,
-                chunkSummary: `${finalEntry.completedChunks} / ${finalEntry.totalChunks} chunks`,
                 message: `Uploaded ${finalEntry.file.name} (${formatFileSize(finalEntry.file.size)}).`,
                 canCancel: false,
                 canRetry: false,
@@ -255,6 +258,11 @@ function App() {
             : item,
         ),
       );
+
+      batchNotifier.notify({
+        type: "success",
+        fileName: finalEntry.file.name,
+      });
     },
     [],
   );
@@ -285,10 +293,16 @@ function App() {
             canRetry: false,
             canRemove: true,
           });
+
+          batchNotifier.notify({
+            type: "invalid",
+            fileName: file.name,
+            reason: `exceeds the maximum allowed size of ${DEFAULT_MAX_FILE_SIZE_MB} MB.`,
+          });
+
           continue;
         }
 
-        const chunks = createFileChunks(file, DEFAULT_CHUNK_SIZE_MB);
         const runId = nextRunIdRef.current++;
 
         newViewModels.push({
@@ -297,7 +311,6 @@ function App() {
           fileSizeLabel: sizeLabel,
           status: "uploading",
           progress: 0,
-          chunkSummary: `0 / ${chunks.length} chunks`,
           canCancel: true,
           canRetry: false,
           canRemove: false,
@@ -372,34 +385,38 @@ function App() {
         entry.controller?.abort();
       }
       mapSnapshot.clear();
+      batchNotifier.dispose();
     };
   }, []);
 
   return (
-    <main className="min-h-screen bg-background text-foreground font-sans">
-      <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-8 sm:px-6">
-        <UploadHeader
-          counts={counts}
-          chunkSizeMb={DEFAULT_CHUNK_SIZE_MB}
-          maxFileSizeMb={DEFAULT_MAX_FILE_SIZE_MB}
-          activeFilter={activeFilter}
-          onSelectStatus={setActiveFilter}
-        />
-        <DropzoneCard
-          maxFileSizeMb={DEFAULT_MAX_FILE_SIZE_MB}
-          onFilesSelected={handleFileSelected}
-        />
-        <UploadQueue
-          items={visibleItems}
-          onCancel={handleCancel}
-          onRetry={handleRetry}
-          onRemove={handleRemove}
-          onClearFilter={
-            activeFilter !== "all" ? () => setActiveFilter("all") : undefined
-          }
-        />
-      </div>
-    </main>
+    <>
+      <Toaster />
+      <main className="min-h-screen bg-background text-foreground font-sans">
+        <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-8 sm:px-6">
+          <UploadHeader
+            counts={counts}
+            chunkSizeMb={DEFAULT_CHUNK_SIZE_MB}
+            maxFileSizeMb={DEFAULT_MAX_FILE_SIZE_MB}
+            activeFilter={activeFilter}
+            onSelectStatus={setActiveFilter}
+          />
+          <DropzoneCard
+            maxFileSizeMb={DEFAULT_MAX_FILE_SIZE_MB}
+            onFilesSelected={handleFileSelected}
+          />
+          <UploadQueue
+            items={visibleItems}
+            onCancel={handleCancel}
+            onRetry={handleRetry}
+            onRemove={handleRemove}
+            onClearFilter={
+              activeFilter !== "all" ? () => setActiveFilter("all") : undefined
+            }
+          />
+        </div>
+      </main>
+    </>
   );
 }
 
