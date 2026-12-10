@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { UiUploadStatus, UploadSummaryCounts } from "@/types/upload-ui";
-import { Plus } from "lucide-react";
+import { Filter, Plus } from "lucide-react";
 
 export interface StatusSummaryGridProps {
   counts: UploadSummaryCounts;
@@ -45,7 +45,7 @@ export default function StatusSummaryGrid({
         if (variant === "rail") {
           const mobilePill = (
             <span
-              className={`inline-flex items-center gap-1 rounded-full border px-2 py-1 text-[11px] font-medium transition-colors md:hidden ${
+              className={`inline-flex items-center gap-1 rounded-full border px-2 py-1 text-[11px] font-medium transition-colors md:hidden cursor-pointer ${
                 onSelectStatus
                   ? isSelected
                     ? "border-primary bg-accent text-foreground"
@@ -66,7 +66,7 @@ export default function StatusSummaryGrid({
 
           const desktopCard = (
             <Card
-              className={`hidden gap-1.5 py-3 transition-colors md:flex ${
+              className={`hidden gap-1.5 py-3 transition-colors md:flex cursor-pointer ${
                 onSelectStatus
                   ? isSelected
                     ? "border-primary bg-accent/60"
@@ -75,13 +75,27 @@ export default function StatusSummaryGrid({
               }`}
             >
               <CardHeader className="px-3.5 py-0">
-                <CardTitle className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-                  <span
-                    className={`h-2 w-2 shrink-0 rounded-full ${dotClassName}`}
-                    aria-hidden="true"
-                  />
-                  <span>{label}</span>
-                </CardTitle>
+                <div className="flex items-center justify-between gap-2">
+                  <CardTitle className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                    <span
+                      className={`h-2 w-2 shrink-0 rounded-full ${dotClassName}`}
+                      aria-hidden="true"
+                    />
+                    <span>{label}</span>
+                  </CardTitle>
+                  {onSelectStatus && (
+                    <span
+                      className={`inline-flex items-center gap-1 text-[10px] font-medium transition-colors ${
+                        isSelected
+                          ? "text-foreground"
+                          : "text-muted-foreground/70 group-hover:text-muted-foreground"
+                      }`}
+                    >
+                      <Filter className="h-2.5 w-2.5" aria-hidden="true" />
+                      <span>{isSelected ? "Filtered" : "Filter"}</span>
+                    </span>
+                  )}
+                </div>
               </CardHeader>
               <CardContent className="px-3.5 py-0">
                 <p className="text-xl font-semibold tracking-tight text-foreground tabular-nums">
@@ -98,7 +112,7 @@ export default function StatusSummaryGrid({
                 type="button"
                 onClick={() => onSelectStatus(isSelected ? "all" : key)}
                 aria-pressed={isSelected}
-                className="w-auto rounded-full text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:w-full md:rounded-xl"
+                className="group w-auto rounded-full text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:w-full md:rounded-xl"
               >
                 {mobilePill}
                 {desktopCard}
@@ -125,13 +139,27 @@ export default function StatusSummaryGrid({
             }`}
           >
             <CardHeader className="px-3.5 py-0">
-              <CardTitle className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-                <span
-                  className={`h-2 w-2 shrink-0 rounded-full ${dotClassName}`}
-                  aria-hidden="true"
-                />
-                <span>{label}</span>
-              </CardTitle>
+              <div className="flex items-center justify-between gap-2">
+                <CardTitle className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                  <span
+                    className={`h-2 w-2 shrink-0 rounded-full ${dotClassName}`}
+                    aria-hidden="true"
+                  />
+                  <span>{label}</span>
+                </CardTitle>
+                {onSelectStatus && (
+                  <span
+                    className={`inline-flex items-center gap-1 text-[10px] font-medium transition-colors ${
+                      isSelected
+                        ? "text-foreground"
+                        : "text-muted-foreground/70 group-hover:text-muted-foreground"
+                    }`}
+                  >
+                    <Filter className="h-2.5 w-2.5" aria-hidden="true" />
+                    <span>{isSelected ? "Filtered" : "Filter"}</span>
+                  </span>
+                )}
+              </div>
             </CardHeader>
             <CardContent className="px-3.5 py-0">
               <p className="text-xl font-semibold tracking-tight text-foreground tabular-nums">
@@ -148,7 +176,7 @@ export default function StatusSummaryGrid({
               type="button"
               onClick={() => onSelectStatus(isSelected ? "all" : key)}
               aria-pressed={isSelected}
-              className="w-full rounded-xl text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="group w-full rounded-xl text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               {cardBody}
             </button>

@@ -69,7 +69,7 @@ export default function UploadQueue({
             <button
               type="button"
               onClick={onClearFilter}
-              className="text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+              className="text-xs font-medium text-muted-foreground transition-colors hover:text-foreground cursor-pointer"
             >
               Show all
             </button>

@@ -1,5 +1,6 @@
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "@/hooks/useTheme";
+import { Button } from "@/components/ui/button";
 
 export interface UploadHeaderProps {
   chunkSizeMb?: number;
@@ -24,20 +25,22 @@ export default function UploadHeader({
         </p>
       </div>
 
-      <button
+      <Button
         type="button"
+        variant="outline"
+        size="icon-sm"
         onClick={toggleTheme}
         aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
         aria-pressed={isDark}
         title={isDark ? "Light mode" : "Dark mode"}
-        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-foreground shadow-2xs transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible: outline-ring"
+        className="h-8 w-8 shrink-0 bg-card focus-visible:outline-1 focus-visible:outline-offset-1 focus-visible:outline-ring/60 cursor-pointer"
       >
         {isDark ? (
           <Sun className="h-4 w-4 text-amber-400" aria-hidden="true" />
         ) : (
           <Moon className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
         )}
-      </button>
+      </Button>
     </header>
   );
 }

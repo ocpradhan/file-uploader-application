@@ -272,6 +272,8 @@ function App() {
     (files: FileList | null): void => {
       if (!files || files.length === 0) return;
 
+      setActiveFilter("all");
+
       const selectedFiles = Array.from(files);
       const newViewModels: UploadListItemViewModel[] = [];
       const uploadsToStart: Array<{ id: string; file: File; runId: number }> =
