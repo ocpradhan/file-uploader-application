@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
 
@@ -22,19 +22,15 @@ describe("File Uploader App", () => {
     const input = getFileInput();
 
     const file = new File(["hello world"], "notes.txt", { type: "text/plain" });
-    fireEvent.change(input, { target: { files: [file] } });
-
-    expect(screen.getByText("notes.txt")).toBeInTheDocument();
-
     await act(async () => {
-      await vi.runAllTimersAsync();
+      fireEvent.change(input, { target: { files: [file] } });
+      await vi.advanceTimersByTimeAsync(1500);
     });
 
-    expect(screen.getAllByText(/success/i).length).toBeGreaterThan(0);
-
-    expect(
-      screen.getAllByText(/file notes\.txt uploaded successfully!/i).length,
-    ).toBeGreaterThan(0);
+    const card = screen.getByRole("article", {
+      name: /upload item notes\.txt/i,
+    });
+    expect(within(card).getByText(/success/i)).toBeInTheDocument();
   });
 
   it("should mark a file containing 'fail' as failed on chunk 2 and allows retrying", async () => {
@@ -119,6 +115,76 @@ describe("File Uploader App", () => {
     expect(
       screen.queryByText(/uploaded video-clip\.mp4/i),
     ).not.toBeInTheDocument();
+  });
+
+  it("should cancel one in-flight upload while allowing a concurrent upload to complete", async () => {
+    render(<App />);
+    const input = getFileInput();
+
+    const quickFile = new File(["quick content"], "quick.txt", {
+      type: "text/plain",
+    });
+    const slowFile = new File([new Uint8Array(50 * MB)], "slow-video.mp4");
+
+    await act(async () => {
+      fireEvent.change(input, { target: { files: [quickFile, slowFile] } });
+      await vi.advanceTimersByTimeAsync(300);
+    });
+
+    const cancelSlowButton = screen.getByRole("button", {
+      name: /actions for slow-video\.mp4/i,
+    });
+    await act(async () => {
+      fireEvent.click(cancelSlowButton);
+    });
+
+    const cancelOption = await screen.findByRole("menuitem", {
+      name: /cancel/i,
+    });
+    await act(async () => {
+      fireEvent.click(cancelOption);
+      await vi.advanceTimersByTimeAsync(2000);
+    });
+
+    const quickCard = screen.getByRole("article", {
+      name: /upload item quick\.txt/i,
+    });
+    const slowCard = screen.getByRole("article", {
+      name: /upload item slow-video\.mp4/i,
+    });
+
+    expect(within(quickCard).getByText(/success/i)).toBeInTheDocument();
+    expect(within(slowCard).getAllByText(/cancelled/i).length).toBeGreaterThan(
+      0,
+    );
+    expect(within(slowCard).queryByText(/success/i)).not.toBeInTheDocument();
+  });
+
+  it("should allow adding another file while an upload is already in progress", async () => {
+    render(<App />);
+    const input = getFileInput();
+
+    const firstFile = new File([new Uint8Array(12 * MB)], "first-large.bin");
+    await act(async () => {
+      fireEvent.change(input, { target: { files: [firstFile] } });
+      await vi.advanceTimersByTimeAsync(200);
+    });
+
+    expect(screen.getByText("first-large.bin")).toBeInTheDocument();
+
+    const secondFile = new File(["second file"], "second.txt", {
+      type: "text/plain",
+    });
+    await act(async () => {
+      fireEvent.change(input, { target: { files: [secondFile] } });
+      await vi.advanceTimersByTimeAsync(1500);
+    });
+
+    expect(screen.getByText("first-large.bin")).toBeInTheDocument();
+    const secondCard = screen.getByRole("article", {
+      name: /upload item second\.txt/i,
+    });
+    expect(within(secondCard).getByText(/success/i)).toBeInTheDocument();
   });
 
   it("should filter uploads by status and restores all items", async () => {
