@@ -118,7 +118,7 @@ export default function UploadQueue({
           type="button"
           onClick={onAddFiles}
           aria-label="Add files"
-          className="fixed right-6 bottom-6 z-30 hidden h-12 w-12 items-center justify-center rounded-full bg-rose-500 text-white shadow-lg transition hover:bg-rose-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:flex"
+          className="fixed right-6 bottom-6 z-30 hidden h-12 w-12 items-center justify-center rounded-full bg-rose-500 text-white shadow-lg transition hover:bg-rose-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:flex cursor-pointer"
         >
           <Plus className="h-6 w-6" aria-hidden="true" />
         </button>
