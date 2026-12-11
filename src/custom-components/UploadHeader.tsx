@@ -15,8 +15,8 @@ export default function UploadHeader({
   const isDark = theme === "dark";
 
   return (
-    <header className="sticky top-0 z-20 -mx-4 flex flex-col justify-between gap-1 border-b border-border/60 bg-background/90 px-4 py-2.5 backdrop-blur-xs sm:mx-0 sm:flex-row sm:items-baseline sm:gap-4 sm:px-0">
-      <div className="flex flex-col justify-between gap-0.5 sm:flex-1 sm:flex-row sm:items-baseline sm:gap-4">
+    <header className="sticky top-0 z-20 -mx-4 flex items-center justify-between gap-3 border-b border-border/60 bg-background/90 px-4 py-2.5 backdrop-blur-xs sm:mx-0 sm:items-baseline sm:gap-4 sm:px-0">
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
         <h1 className="text-lg font-semibold tracking-tight text-foreground sm:text-xl">
           File Uploader
         </h1>
@@ -26,14 +26,13 @@ export default function UploadHeader({
       </div>
 
       <Button
-        type="button"
         variant="outline"
         size="icon-sm"
         onClick={toggleTheme}
         aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
         aria-pressed={isDark}
         title={isDark ? "Light mode" : "Dark mode"}
-        className="h-8 w-8 shrink-0 bg-card focus-visible:outline-1 focus-visible:outline-offset-1 focus-visible:outline-ring/60 cursor-pointer"
+        className="h-8 w-8 shrink-0 cursor-pointer bg-card focus-visible:outline-1 focus-visible:outline-offset-1 focus-visible:outline-ring/60"
       >
         {isDark ? (
           <Sun className="h-4 w-4 text-amber-400" aria-hidden="true" />
